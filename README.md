@@ -3,6 +3,8 @@
 PSEB AI Bootcamp, Assignment 1 (Week 1, Day 2).
 FastAPI + SQLite backend, Pydantic validation, Streamlit UI, pytest tests.
 
+**Live app:** https://ticket-trackerx.streamlit.app/
+
 ## Project layout
 
 ```
