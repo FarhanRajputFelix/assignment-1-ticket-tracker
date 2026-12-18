@@ -4,6 +4,7 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 import requests
 import streamlit as st
@@ -14,6 +15,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 load_dotenv(PROJECT_ROOT / ".env")
 
 from ui.api_client import TicketAPI  # noqa: E402
+from ui.embedded_api import start_embedded_api  # noqa: E402
 
 STATUSES = ["open", "in_progress", "done"]
 PRIORITIES = ["low", "medium", "high"]
@@ -30,7 +32,18 @@ def error_text(exc: requests.RequestException) -> str:
     return str(exc)
 
 
-api = TicketAPI(os.getenv("API_URL", "http://127.0.0.1:8000"))
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+api = TicketAPI(API_URL)
+
+
+@st.cache_resource
+def ensure_api_running() -> None:
+    """If no API answers on localhost (e.g. Streamlit Cloud), run one inside this process."""
+    if not api.health() and urlparse(API_URL).hostname in ("127.0.0.1", "localhost"):
+        start_embedded_api(API_URL, os.getenv("DB_PATH", "tickets.db"))
+
+
+ensure_api_running()
 
 st.set_page_config(page_title="Mini Ticket Tracker", layout="centered")
 st.title("Mini Ticket Tracker")

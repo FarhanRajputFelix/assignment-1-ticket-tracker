@@ -7,7 +7,8 @@ FastAPI + SQLite backend, Pydantic validation, Streamlit UI, pytest tests.
 
 ```
 app/        FastAPI app (main.py), SQLite layer (db.py), Pydantic models (schemas.py)
-ui/         Streamlit UI (streamlit_app.py) and a small HTTP client for the API (api_client.py)
+ui/         Streamlit UI (streamlit_app.py), HTTP client for the API (api_client.py),
+            and embedded_api.py (runs the API in-process on Streamlit Cloud)
 tests/      pytest suite (uses tmp_path, never touches tickets.db)
 ```
 
@@ -41,6 +42,16 @@ streamlit run ui/streamlit_app.py
 ```
 
 Open http://localhost:8501. The UI reads `API_URL` from `.env` (default `http://127.0.0.1:8000`).
+
+## Deploy on Streamlit Cloud (one app, API included)
+
+1. Go to https://share.streamlit.io/ and create an app from this repo, branch `main`.
+2. Main file path: `ui/streamlit_app.py`.
+3. Deploy. No secrets are needed.
+
+Streamlit Cloud runs a single process, so when no API is reachable on `127.0.0.1` the UI starts the
+FastAPI app itself in a background thread (`ui/embedded_api.py`) and still talks to it over HTTP.
+Note: tickets are stored in a SQLite file on the container, so they reset when the app restarts.
 
 ## Run tests
 
